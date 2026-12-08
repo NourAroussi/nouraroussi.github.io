@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.credly.com; script-src 'self' 'sha256-ztt5WQcV5wXR7wxJmNYN+HHEmkvknE4b+958WORjPRM='; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none';">
+=======
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.credly.com; script-src 'self' 'sha256-YWBkdBf9v6J9Lra6wVEaZGjxvaZ2ua2I9GLgS/yVT4o='; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none';">
+>>>>>>> deda524 (Update the Certs List by adding the ISC2 CCSP after Endorsement Approved)
     <title>Nour Aroussi - Cloud Technical Account Manager II</title>
     <meta name="description" content="Cloud Technical Account Manager II at AWS Enterprise Support. CISSP, CCNA, GSEC, GCIH and AWS Solutions Architect Professional. Secure cloud and network engineering.">
     <meta name="author" content="Nour Aroussi">
@@ -435,7 +439,7 @@
                     <div style="font-size:0.8rem; color:#64748b; margin:2px 0 8px;">SANS Technology Institute</div>
                     <div style="font-size:0.75rem; color:#475569; margin-bottom:6px;">12 credits · 4 courses · 4 GIAC certifications · online</div>
                     <ul style="font-size:0.75rem; color:#475569; line-height:1.6; padding-left:2px; margin:0 0 6px; list-style:none;">
-                        <li>✓ GFACT — Feb 2026</li>
+                        <li>✓ SEC275 · GFACT — Feb 2026</li>
                         <li>✓ SEC401 · GSEC — Apr 2026</li>
                         <li>✓ SEC504 · GCIH — Jun 2026</li>
                         <li>◐ SEC503 · GCIA — in progress</li>
@@ -511,6 +515,7 @@
         // Certifications - ordered by level (data from Credly API)
         const certs = [
             { name: "Information Systems Security Professional (CISSP)", img: "https://images.credly.com/images/de7e10b8-25a9-420b-834c-1e9cffd3b2fa/image.png", url: "https://www.credly.com/badges/2ab67e07-79bb-4320-ba1d-ee1a98d4b901/public_url", date: "2026-04-03", group: "cert" },
+            { name: "Cloud Security Professional (CCSP)", img: "https://images.credly.com/images/38b12225-5b48-44e1-8750-20928cc595ea/image.png", url: "https://www.credly.com/badges/d4c4b3f3-e139-4333-89de-a5c906b9a7a9/public_url", date: "2026-12-08", group: "cert" },
             { name: "Solutions Architect – Professional", img: "https://images.credly.com/images/2d84e428-9078-49b6-a804-13c15383d0de/image.png", url: "https://www.credly.com/badges/ef92291a-6b7d-4a79-995b-723324fe6a78/public_url", date: "2026-07-05", group: "cert" },
             { name: "DevOps Engineer – Professional", img: "https://images.credly.com/images/bd31ef42-d460-493e-8503-39592aaf0458/image.png", url: "https://www.credly.com/badges/15ad938e-2835-4646-947d-e0920b7e6997/public_url", date: "2026-10-02", group: "cert" },
             { name: "Security – Specialty", img: "https://images.credly.com/images/53acdae5-d69f-4dda-b650-d02ed7a50dd7/image.png", url: "https://www.credly.com/badges/3edcb458-e2a2-455f-8bbc-4939c5875d17/public_url", date: "2026-01-18", group: "cert" },
@@ -612,8 +617,12 @@
             const grid = document.getElementById('certsGrid');
 
             if (!certsExpanded) {
-                // Collapsed: flat top 8, exactly as before
-                grid.replaceChildren(makeCertRow(certs.slice(0, 8)));
+                // Collapsed: expert-level certs in two even rows (count set by the badge workflow, 8 to 16)
+                const top = certs.slice(0, 10);
+                const half = Math.ceil(top.length / 2);
+                const row2 = makeCertRow(top.slice(half));
+                row2.style.marginTop = '16px';
+                grid.replaceChildren(makeCertRow(top.slice(0, half)), row2);
             } else {
                 // Expanded: two labeled groups — Certifications, then Learning Achievements
                 const realCerts = certs.filter(c => c.group !== 'learning');

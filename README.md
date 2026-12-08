@@ -32,6 +32,48 @@ The workflow (`.github/workflows/update-badges.yml`) runs every Monday at 8am UT
 2. Update the `get_priority()` function to match your certifications
 3. Trigger manually: **Actions** → **Update Credly Badges** → **Run workflow**
 
+## Editing `index.html` by Hand (CSP Script Hash)
+
+The page's Content Security Policy only allows **one exact version** of the inline `<script>`:
+
+```html
+script-src 'self' 'sha256-...'
+```
+
+That hash is a fingerprint of the script's text. If you change **anything** between `<script>` and `</script>` (even a space), the browser blocks the whole script without warning. You then lose the certification badges, floating badges, GitHub/Portfolio cards, email link and Show More buttons.
+
+- Edits **outside** the script (HTML text, CSS) do **not** need a new hash.
+- The badge workflow recomputes the hash automatically after its own edits.
+
+### Steps after a manual edit
+
+1. **Back up first:** copy `index.html` to `index.backup-<date>.html`.
+2. **Make your edit** and save.
+3. **If you touched the script**, regenerate the hash from the repo folder:
+
+```bash
+cp index.html "index.backup-$(date +%Y%m%d-%H%M).html"
+python3 - <<'EOF'
+import re, hashlib, base64
+h = open("index.html", encoding="utf-8").read()
+s = re.search(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', h, re.S).group(1)
+new = base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+h2 = re.sub(r"'sha256-[^']+'", f"'sha256-{new}'", h, count=1)
+open("index.html", "w", encoding="utf-8").write(h2)
+print("hash updated" if h2 != h else "hash already correct")
+EOF
+```
+
+4. **Check the page** in Chrome. If badges or cards are missing, open the Console (**Cmd+Option+J**). A *"Refused to execute inline script"* message means the hash still doesn't match: run step 3 again.
+5. **Push to GitHub.** Don't upload the backup files.
+
+To restore, rename your backup to `index.html`.
+
+### Badge order and top rows
+
+- Badge order comes from `get_priority()` in the workflow. New certs not listed there sort near the end (priority 35). Add expert certs to the `expert` dict (e.g. `'CCSP': 1.5`).
+- The collapsed view shows every expert-level cert (priority < 20) in **two even rows**, minimum 8, maximum 16 (up to 8 per row). The workflow sets the count in `certs.slice(0, N)`.
+
 ## Deploy Steps
 
 ### 1. Create the repo on GitHub

@@ -102,6 +102,7 @@ jobs:
               # Expert / Professional level
               expert = {
                   'CISSP': 1,
+                  'CCSP':1.5,
                   'Solutions Architect – Professional': 2,
                   'DevOps Engineer – Professional':3,
                   'Security – Specialty': 4,
@@ -209,8 +210,10 @@ jobs:
           # Update count
           html = re.sub(r'const count = \d+;', f'const count = {len(all_imgs)};', html)
 
-          # Ensure initial certs display shows 8
-          html = re.sub(r'certs\.slice\(0,\s*\d+\)', 'certs.slice(0, 8)', html)
+          # Collapsed view: all expert-level certs (priority < 20), min 8, max 16,
+          # shown by index.html as two even rows (up to 8 per row)
+          top = min(16, max(8, sum(1 for e in entries if e[0] < 20)))
+          html = re.sub(r'certs\.slice\(0,\s*\d+\)', f'certs.slice(0, {top})', html)
 
           # Recompute the CSP script hash — the inline <script> changed above, so the
           # pinned 'sha256-...' in script-src must be regenerated or the browser will
